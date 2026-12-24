@@ -53,9 +53,9 @@ def draw(battery, size):
         painter.fillPath(shape, QColor(EMPTY))
         painter.save()
         painter.setClipPath(shape)
-        inside = cup.adjusted(2.5, 2.5, -2.5, -2.5)  # The part the outline leaves visible.
-        inside.setTop(inside.bottom() - inside.height() * level)
-        painter.fillRect(inside, tint)
+        # Measure the level inside the outline, but fill beneath it to avoid seams.
+        top = cup.bottom() - 2.5 - (cup.height() - 5) * level if level < 1 else cup.top()
+        painter.fillRect(QRectF(cup.left(), top, cup.width(), cup.bottom() - top), tint)
         painter.restore()
         painter.setPen(outline)
         painter.drawPath(shape)
