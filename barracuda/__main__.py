@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import time
 
+from .alerts import LowBatteryAlert
 from .battery import read_battery
 
 INTERVAL = 60
@@ -17,6 +18,7 @@ def runtime_file():
 def serve(path):
     path.parent.mkdir(mode=0o700, exist_ok=True)
     staging = path.with_suffix(".tmp")
+    alert = LowBatteryAlert()
     while True:
         started = time.monotonic()
         try:
@@ -27,6 +29,7 @@ def serve(path):
         payload = {"updated_monotonic": time.monotonic(), "battery": battery}
         staging.write_text(json.dumps(payload) + "\n")
         staging.replace(path)
+        alert.update(battery)
         time.sleep(max(0, INTERVAL - (time.monotonic() - started)))
 
 

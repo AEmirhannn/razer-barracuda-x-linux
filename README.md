@@ -23,6 +23,10 @@ Unplug and reconnect the **USB receiver** to apply the permission rule. It grant
 
 The installer enables the user service at login, including after reboot. Check its status with `systemctl --user status razer-barracuda-x.service`. Turn on the headset in 2.4 GHz mode before querying. Allow up to a minute for the first reading after connecting.
 
+## Low battery warning
+
+The service shows a desktop notification when the headset drops to 20%, and an urgent one at 10%. Each appears once until the headset is charged, and neither appears while the cable is connected. This needs `notify-send` (package `libnotify-bin` on Debian and Ubuntu, `libnotify` on Fedora and Arch).
+
 ## Use from another application
 
 Call `barracudactl battery --json`. A reading looks like:
