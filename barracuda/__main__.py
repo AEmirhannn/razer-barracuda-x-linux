@@ -30,9 +30,21 @@ def serve(path):
         time.sleep(max(0, INTERVAL - (time.monotonic() - started)))
 
 
+def read_status(path):
+    """Return (battery, age), or (None, None) without a fresh update from the service."""
+    try:
+        payload = json.loads(path.read_text())
+        age = time.monotonic() - payload["updated_monotonic"]
+        if 0 <= age < 2 * INTERVAL:
+            return payload["battery"], age
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None, None
+
+
 def main():
     parser = argparse.ArgumentParser(prog="barracudactl")
-    parser.add_argument("command", choices=["serve", "battery"])
+    parser.add_argument("command", choices=["serve", "battery", "tray"])
     parser.add_argument("--json", action="store_true", help="Return machine-readable battery data")
     args = parser.parse_args()
     path = runtime_file()
@@ -40,12 +52,16 @@ def main():
         serve(path)
         return 0
 
-    try:
-        payload = json.loads(path.read_text())
-        age = time.monotonic() - payload["updated_monotonic"]
-        battery = payload["battery"] if 0 <= age < 2 * INTERVAL else None
-    except (OSError, ValueError, KeyError, TypeError):
-        battery = None
+    if args.command == "tray":
+        try:
+            from .tray import run
+        except ImportError as error:
+            print(f"The tray icon needs PyQt6: {error}", file=sys.stderr)
+            return 1
+        lock_path = path.parent.with_name("razer-barracuda-x-tray.lock")
+        return run(lambda: read_status(path), lock_path)
+
+    battery, _ = read_status(path)
 
     if args.json:
         print(json.dumps(battery))

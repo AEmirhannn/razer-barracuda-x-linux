@@ -35,6 +35,18 @@ Call `barracudactl battery --json`. A reading looks like:
 
 Only the 1532:0550 receiver is supported. The first utility is battery reporting.
 
+## Tray icon (optional)
+
+Headphones in the system tray show the battery level by how full the ear cups are, and by colour: green above 40%, amber from 21% to 40%, red at 20% or less, blue with a bolt while charging, and grey without a signal. Right-click for details.
+
+Install PyQt6 from your distribution (`python3-pyqt6` on Debian, Ubuntu and Fedora, `python-pyqt6` on Arch), then run:
+
+```sh
+./install.sh --tray
+```
+
+The icon starts at login. You can also open **Razer Barracuda X Battery** from the applications menu, or run `barracudactl tray`. GNOME needs the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/) to show tray icons.
+
 ## Credits
 
 - [BatteryHub's Barracuda driver](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor/blob/main/src/drivers/razer_headset.cpp) documents the native percentage and cable queries.
